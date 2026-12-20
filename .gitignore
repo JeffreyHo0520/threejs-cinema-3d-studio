@@ -1,0 +1,10 @@
+node_modules/
+_preview_frames/
+_ffmpeg_render.log
+*.mp4
+*.wav
+*.webm
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

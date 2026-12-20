@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>EVENT HORIZON // MIRROR DIMENSION — Three.js 3D Cinema</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      color: #f4f2ee;
+      font-family: "Segoe UI", "Inter", "Noto Sans TC", system-ui, sans-serif;
+      user-select: none;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Cinemascope 2.39:1 Letterbox Bars */
+    .letterbox {
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 9.2vh;
+      background: #000;
+      z-index: 10;
+      pointer-events: none;
+      transition: transform 0.5s ease;
+    }
+    .letterbox.top { top: 0; }
+    .letterbox.bottom { bottom: 0; }
+    body.no-letterbox .letterbox.top { transform: translateY(-100%); }
+    body.no-letterbox .letterbox.bottom { transform: translateY(100%); }
+
+    /* Minimalist IMAX Cinema Title Overlay */
+    #cinema-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    #opening-subtitle {
+      position: absolute;
+      bottom: 13.5vh;
+      font-size: clamp(11px, 0.95vw, 15px);
+      letter-spacing: 0.55em;
+      text-transform: uppercase;
+      color: rgba(245, 224, 192, 0.85);
+      text-shadow: 0 0 18px rgba(255, 168, 76, 0.45);
+      opacity: 0;
+    }
+    #title-card {
+      opacity: 0;
+      transform: scale(1.03);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 28px 54px;
+      background: radial-gradient(ellipse at center, rgba(2, 4, 10, 0.72) 0%, rgba(2, 4, 10, 0.36) 52%, transparent 80%);
+    }
+    #title-card .kicker {
+      font-size: clamp(10px, 0.85vw, 14px);
+      letter-spacing: 0.72em;
+      color: rgba(255, 206, 142, 0.96);
+      text-transform: uppercase;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95), 0 0 18px rgba(255, 145, 45, 0.55);
+    }
+    #title-card .main-title {
+      font-size: clamp(32px, 3.8vw, 68px);
+      font-weight: 300;
+      letter-spacing: 0.36em;
+      padding-left: 0.36em;
+      color: #ffffff;
+      text-shadow:
+        0 3px 22px rgba(0, 0, 0, 0.95),
+        0 0 32px rgba(255, 165, 65, 0.55);
+    }
+    #title-card .divider {
+      width: 260px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 204, 130, 0.95), transparent);
+      box-shadow: 0 0 12px rgba(255, 160, 60, 0.85);
+    }
+    #title-card .sub-title {
+      font-size: clamp(12px, 1.15vw, 20px);
+      font-weight: 400;
+      letter-spacing: 0.56em;
+      padding-left: 0.56em;
+      color: rgba(235, 244, 255, 0.95);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95), 0 0 14px rgba(100, 180, 255, 0.50);
+    }
+
+    /* Interactive HUD (hidden in ?render=1 mode) */
+    #hud {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px;
+      background: rgba(10, 12, 18, 0.72);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 185, 105, 0.24);
+      border-radius: 999px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+      font-size: 13px;
+    }
+    body.render-mode #hud { display: none !important; }
+
+    #hud button {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f4f2ee;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    #hud button:hover {
+      background: rgba(255, 174, 82, 0.22);
+      border-color: rgba(255, 185, 105, 0.65);
+    }
+    #hud button.active {
+      background: rgba(255, 152, 48, 0.28);
+      border-color: rgba(255, 185, 105, 0.85);
+      color: #ffd7a6;
+    }
+    #hud input[type="range"] {
+      width: 220px;
+      accent-color: #ff9d3b;
+      cursor: pointer;
+    }
+    #time-display {
+      font-variant-numeric: tabular-nums;
+      color: rgba(255, 224, 185, 0.9);
+      min-width: 82px;
+      text-align: center;
+      font-size: 12px;
+    }
+    #act-badge {
+      color: rgba(145, 200, 255, 0.9);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      min-width: 110px;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./node_modules/three/build/three.module.js",
+        "three/addons/": "./node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div class="letterbox top"></div>
+  <div class="letterbox bottom"></div>
+
+  <div id="cinema-overlay">
+    <div id="opening-subtitle">SINGULARITY CORRIDOR // SECTOR 09</div>
+    <div id="title-card">
+      <div class="kicker">PROCEDURAL THREE.JS + GLSL RAYMARCHING</div>
+      <div class="main-title">EVENT HORIZON</div>
+      <div class="divider"></div>
+      <div class="sub-title">星際鏡像視界 // MIRROR DIMENSION</div>
+    </div>
+  </div>
+
+  <div id="hud">
+    <button id="btn-play">⏸ 暫停</button>
+    <input id="scrubber" type="range" min="0" max="18" step="0.01" value="0" />
+    <span id="time-display">00.00 / 18.00</span>
+    <span id="act-badge">ACT I · 覺醒</span>
+    <button id="btn-camera">🎥 電影運鏡</button>
+    <button id="btn-letterbox" class="active">2.39:1</button>
+    <button id="btn-record">⏺ 錄製 WebM</button>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
