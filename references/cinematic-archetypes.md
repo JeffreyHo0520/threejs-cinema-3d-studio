@@ -31,8 +31,41 @@ Pure-code Three.js + GLSL excels at **structured geometry, mathematical animatio
 
 ---
 
-## Winning Hybrid Recipe: #2 + #3 (*Event Horizon × Mirror Dimension*)
+## Winning Film Hybrid Recipe: #2 + #3 (*Event Horizon × Mirror Dimension*)
 * **Act I (0–4.5s)**: Push down dark Brutalist Mirror Cathedral; golden light pierces the center aperture from the distant Black Hole.
 * **Act II (4.5–10.0s)**: 16 articulated gates unfold 90° outward + 360° camera barrel roll as metallic reflections turn from cool steel-blue to molten gold.
 * **Act III (10.0–15.0s)**: Burst out of the final altar gate into an orbital hero sweep framing the full raymarched Gargantua Black Hole, flanked by floating Breach-zone monoliths and expanding gyroscopic Tesseract rings.
 * **Act IV (15.0–18.0s)**: Slow telephoto push (`FOV 43°`) with razor-sharp wide-tracked title card centered across the pitch-black Event Horizon void, fading smoothly to black.
+
+---
+
+# Part II: Animation Industry 3D Archetypes
+
+For animation-industry aesthetics (*Spider-Verse*, *Studio Ghibli*, *Makoto Shinkai*, *Monument Valley*, *Laika*, *Pixar*), pure-code Three.js shines through **NPR/stylized shaders, pastel color harmony, expressive mathematical motion, and lush miniature dioramas**.
+
+## A1. Cel-Shaded Comic Multiverse (*Spider-Verse* NPR)
+* **Visuals**: Bold color-blocked neon rooftops & dimensional rifts, black ink outlines (inverted hull / Sobel edge pass), Ben-Day halftone dot shadow shader, stepped 12fps ("On Twos") character motion over smooth 24fps camera flight, comic speed lines.
+* **Audio Cue**: Punchy hip-hop/synth-wave bass groove + vinyl record scratch & glitch transitions.
+
+## A2. Sunset Floating Island & Wind-Swept Meadow (*Ghibli* / *Makoto Shinkai*)
+* **Visuals**: Floating Laputa-style inverted rock island above a peach-gold sunset cloud sea, turning red-and-cream windmill, 4,500+ wind-swept grass blades (`InstancedMesh` + Wind Wave Vertex Shader), sakura/emerald stylized trees, luminous waterfall, drifting fireflies & petals.
+* **Audio Cue**: Joe Hisaishi-inspired G-major felt piano arpeggios + lush warm string swells + gentle evening sky breeze.
+
+## A3. Pastel Impossible Sanctuary (*Monument Valley* Isometric)
+* **Visuals**: Coral, ivory, mint-teal, and lavender architectural towers, rotating dial wheels, interlocking Penrose staircases, arched colonnades, animated ripple reflection pools, and a crystalline geometric spirit gliding upward.
+* **Audio Cue**: Delicate music-box / celesta crystalline chimes synchronized to every mechanical rotation.
+
+## A4. Origami Pop-Up Forest (*Laika / Kubo* Paper-Craft)
+* **Visuals**: Flat folded paper diorama unfolding along exact trigonometric crease hinges into paper mountains, pine trees, and flocks of golden-rimmed origami cranes with warm subsurface paper backlight.
+* **Audio Cue**: Plucked shamisen/harp harmonics + crisp paper-fold rustles.
+
+## A5. Clockwork Toy Factory & Expressive Robot (*Pixar* Character Performance)
+* **Visuals**: Interlocking brass gears (exact gear-ratio rotation), glowing glass tubes, and a geometric mini-robot performing classic **Anticipation** and **Squash & Stretch** jumps across spring platforms.
+* **Audio Cue**: Playful xylophone/marimba rhythm + synchronized mechanical ticks and chime pops.
+
+## Winning Anime Hybrid Recipe: A2 + A3 (*Skyward Monument*)
+* **Act I (0–4.5s)**: Intimate low-angle glide through swaying wind-swept emerald grass past the Ghibli windmill toward the mint reflection pool.
+* **Act II (4.5–10.0s)**: Golden dial unlocks; coral/mint staircases unfold; Tier 2 lantern pavilion rises & rotates 90° while the geometric spirit spirals upward.
+* **Act III (10.0–15.0s)**: Hero crane-out & low-angle sweep unveiling the entire floating island, inverted faceted cliffs, satellite mini-shrines, luminous waterfall, and smooth multi-puff peach cloud sea.
+* **Act IV (15.0–18.0s)**: Wide silhouette against the Makoto Shinkai twilight-to-apricot sunset with crisp `SKYWARD MONUMENT` title card fading smoothly out.
+

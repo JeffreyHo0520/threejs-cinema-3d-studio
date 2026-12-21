@@ -39,3 +39,13 @@ Hard-won technical guardrails distilled from real production runs on Windows + I
 * **Smart Resolution Scaling for Integrated GPUs**: Set `renderer.setPixelRatio(0.67)` (and `composer.setPixelRatio(0.67)`) in `RENDER_MODE` while keeping the browser viewport at `1920×1080`. WebGL renders 2.25× faster with silky bloom/film grain while HTML title cards and 2.39:1 letterbox mattes stay native razor-sharp 1080p.
 * **Clean Process Exit**: Use `socketserver.ThreadingTCPServer` (`daemon_threads = True`), call `httpd.server_close()`, and exit cleanly with `os._exit(0)` so daemon HTTP threads never hang Python shutdown.
 * **Zero Console 404s**: Add `<link rel="icon" href="data:," />` in `index.html`.
+
+---
+
+## 5. Stylized Anime & Pastel Diorama Guardrails (Ghibli / Shinkai / Monument Valley)
+* **Avoid "Floating Egg" Clouds**: Never scale single faceted icosahedrons vertically into tall background clouds. Instead, build **multi-puff smooth cumulus clusters** (5 overlapping `SphereGeometry` puffs with `flatShading: false`, flat wide aspect `sy ≈ 0.35–0.52 * scale`) layered neatly along and below the horizon (`y <= -10`) so the twilight sky gradient stays open and majestic.
+* **Balanced Makoto Shinkai Sun Exposure**: Keep the custom sky-dome sun halo restrained (`pow(sunDot, 7.0) * 0.28 + pow(sunDot, 42.0) * 0.36`, sun disk `* 1.15`) paired with `UnrealBloomPass(threshold: 0.90, strength: 0.26)` so sunlight glows warm apricot-gold without bleaching pastel stonework or sakura trees white.
+* **Luminous Colored Shadows**: Never let anime scenes fall into muddy black shadows. Combine a warm directional sun (`#ffd6a5`) with a cool-mint/lavender rim light (`#8be0dc`) and a subtle shadow lift in the final cinema shader (`+ vec3(0.015, 0.012, 0.028)`).
+* **Heroic Floating-Island Framing**: During Act III–IV crane-outs, avoid climbing so high (`heightY >> islandY`) that the camera looks flatly down at the grass and hides the floating cliff underside & waterfall. Sweep down to near eye-level or slightly low-angle so the **inverted cliff cone, plunging waterfall, and cloud sea** read clearly in silhouette.
+* **Wind-Swept Anime Grass**: Render 4,000–5,000 tapered triangular blades via `InstancedMesh` with a Vertex Shader bending tip vertices quadratically (`vHeight * vHeight`) along traveling sine wind waves, tinting tips warm sunlit gold (`#f2db85`).
+

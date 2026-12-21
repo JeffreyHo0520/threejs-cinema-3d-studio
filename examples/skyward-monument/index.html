@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>SKYWARD MONUMENT // 雲海浮空聖殿 — Three.js Anime 3D</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #14172b;
+      color: #fffaf4;
+      font-family: "Segoe UI", "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+      user-select: none;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Soft Cinema Letterbox */
+    .letterbox {
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 8.5vh;
+      background: #090b16;
+      z-index: 10;
+      pointer-events: none;
+      transition: transform 0.5s ease;
+    }
+    .letterbox.top { top: 0; }
+    .letterbox.bottom { bottom: 0; }
+    body.no-letterbox .letterbox.top { transform: translateY(-100%); }
+    body.no-letterbox .letterbox.bottom { transform: translateY(100%); }
+
+    /* Makoto Shinkai / Monument Valley Poetic Title Overlay */
+    #cinema-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    #opening-subtitle {
+      position: absolute;
+      bottom: 13vh;
+      font-size: clamp(11px, 1.0vw, 16px);
+      letter-spacing: 0.52em;
+      padding-left: 0.52em;
+      color: rgba(255, 246, 232, 0.94);
+      text-shadow: 0 2px 16px rgba(24, 18, 48, 0.78), 0 0 20px rgba(255, 196, 132, 0.45);
+      opacity: 0;
+    }
+    #title-card {
+      position: absolute;
+      bottom: 12.5vh;
+      opacity: 0;
+      transform: translateY(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 20px 56px;
+      border-radius: 18px;
+      background: radial-gradient(ellipse at center, rgba(16, 18, 42, 0.78) 0%, rgba(16, 18, 42, 0.42) 60%, transparent 90%);
+      backdrop-filter: blur(4px);
+    }
+    #title-card .kicker {
+      font-size: clamp(10px, 0.82vw, 13px);
+      letter-spacing: 0.62em;
+      padding-left: 0.62em;
+      color: #ffd8a8;
+      text-transform: uppercase;
+      text-shadow: 0 2px 12px rgba(15, 16, 36, 0.9);
+    }
+    #title-card .main-title {
+      font-size: clamp(28px, 3.4vw, 60px);
+      font-weight: 300;
+      letter-spacing: 0.34em;
+      padding-left: 0.34em;
+      color: #ffffff;
+      text-shadow:
+        0 3px 22px rgba(18, 16, 44, 0.88),
+        0 0 28px rgba(255, 198, 138, 0.52);
+    }
+    #title-card .divider {
+      width: 220px;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, rgba(255, 214, 158, 0.95), rgba(152, 240, 224, 0.95), transparent);
+      box-shadow: 0 0 12px rgba(255, 210, 155, 0.6);
+    }
+    #title-card .sub-title {
+      font-size: clamp(13px, 1.15vw, 20px);
+      font-weight: 400;
+      letter-spacing: 0.56em;
+      padding-left: 0.56em;
+      color: #e8fffb;
+      text-shadow: 0 2px 14px rgba(14, 18, 38, 0.9);
+    }
+
+    /* Interactive HUD */
+    #hud {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px;
+      background: rgba(18, 22, 42, 0.74);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 214, 165, 0.32);
+      border-radius: 999px;
+      box-shadow: 0 12px 36px rgba(10, 12, 28, 0.55);
+      font-size: 13px;
+    }
+    body.render-mode #hud { display: none !important; }
+
+    #hud button {
+      background: rgba(255, 255, 255, 0.10);
+      color: #fffaf4;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    #hud button:hover {
+      background: rgba(255, 188, 128, 0.28);
+      border-color: rgba(255, 214, 165, 0.7);
+    }
+    #hud button.active {
+      background: rgba(114, 214, 200, 0.28);
+      border-color: rgba(148, 240, 226, 0.85);
+      color: #d6fff8;
+    }
+    #hud input[type="range"] {
+      width: 210px;
+      accent-color: #ff9c7a;
+      cursor: pointer;
+    }
+    #time-display {
+      font-variant-numeric: tabular-nums;
+      color: #ffe3c2;
+      min-width: 82px;
+      text-align: center;
+      font-size: 12px;
+    }
+    #act-badge {
+      color: #a6f2e5;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      min-width: 112px;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./node_modules/three/build/three.module.js",
+        "three/addons/": "./node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div class="letterbox top"></div>
+  <div class="letterbox bottom"></div>
+
+  <div id="cinema-overlay">
+    <div id="opening-subtitle">ABOVE THE GOLDEN CLOUD SEA // 暮色雲海之上</div>
+    <div id="title-card">
+      <div class="kicker">STYLIZED THREE.JS ANIME DIORAMA</div>
+      <div class="main-title">SKYWARD MONUMENT</div>
+      <div class="divider"></div>
+      <div class="sub-title">雲海浮空聖殿 // 風與幾何的奇幻之島</div>
+    </div>
+  </div>
+
+  <div id="hud">
+    <button id="btn-play">⏸ 暫停</button>
+    <input id="scrubber" type="range" min="0" max="18" step="0.01" value="0" />
+    <span id="time-display">00.00 / 18.00</span>
+    <span id="act-badge">ACT I · 暮光草原</span>
+    <button id="btn-camera">🎥 動畫運鏡</button>
+    <button id="btn-letterbox" class="active">2.39:1</button>
+    <button id="btn-record">⏺ 錄製 WebM</button>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

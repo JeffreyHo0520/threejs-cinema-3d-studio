@@ -1,9 +1,10 @@
 ---
 name: threejs-cinema-3d-studio
 description: >-
-  Use this skill when the user wants to create a cinematic, film-industry-grade 3D video purely through code
-  using Three.js, custom GLSL shaders (raymarching, gravitational lensing, procedural materials), procedural
-  3D modeling/architecture, programmatic camera choreography, procedurally synthesized cinema soundtracks,
+  Use this skill when the user wants to create a cinematic film-grade or stylized animation-grade 3D video
+  purely through code using Three.js, custom GLSL shaders (raymarching, gravitational lensing, anime sky domes,
+  wind-swept grass, NPR/pastel materials), procedural 3D modeling/architecture, programmatic 4-Act camera
+  choreography, procedurally synthesized soundtracks (sci-fi orchestral or Hisaishi-style anime piano/strings),
   and deterministic frame-by-frame 1080p MP4 rendering with visual contact-sheet self-review.
 ---
 
@@ -15,15 +16,19 @@ End-to-end production pipeline for turning **100% pure code** (Three.js + GLSL S
 
 * The user asks to build a 3D animated film, sci-fi trailer, VFX shot, or cinematic title sequence purely with Three.js / WebGL / GLSL code and export it as an MP4 video.
 * The user wants to showcase or benchmark pure-code 3D modeling, procedural architecture, or raymarched shaders in film-industry scenarios.
-* The user asks for combinations of cinematic archetypes (e.g., *Interstellar* Black Hole + *Inception/Doctor Strange* Mirror Dimension, *Blade Runner* Cyberpunk Rain, *Dune* Eclipse, *TRON* Holographic HUD).
+* The user asks for combinations of **film VFX** or **animation-industry** archetypes (e.g., *Interstellar* Black Hole + *Inception/Doctor Strange* Mirror Dimension, *Ghibli/Makoto Shinkai* Floating Island + *Monument Valley* Pastel Sanctuary, *Spider-Verse* Cel-Shaded NPR, *Blade Runner* Cyberpunk Rain, *Dune* Eclipse, *Laika* Origami Pop-Up).
 
 ## Core Architecture & Assets
 
-* **Cinematic Archetype Catalog**: [references/cinematic-archetypes.md](./references/cinematic-archetypes.md)
+* **Film & Animation Archetype Catalog**: [references/cinematic-archetypes.md](./references/cinematic-archetypes.md)
 * **Shader, Lighting & GPU Performance Playbook**: [references/shader-and-perf-guide.md](./references/shader-and-perf-guide.md)
 * **Deterministic 1080p Renderer**: [scripts/render_video.py](./scripts/render_video.py)
-* **Procedural Cinema Soundtrack Generator**: [scripts/generate_audio_template.py](./scripts/generate_audio_template.py)
-* **Golden Reference Scene (Event Horizon × Mirror Dimension)**: [examples/event-horizon-mirror/main.js](./examples/event-horizon-mirror/main.js)
+* **Procedural Soundtrack Generators**:
+  * Sci-Fi / Film Orchestral (`D minor` sub-bass, pipe organ, metallic impacts): [scripts/generate_audio_template.py](./scripts/generate_audio_template.py)
+  * Anime / Whimsical (`G major` felt piano, warm strings, celesta chimes, sky breeze): [scripts/generate_audio_anime_template.py](./scripts/generate_audio_anime_template.py)
+* **Golden Reference Scenes**:
+  * **Film VFX Track (Event Horizon × Mirror Dimension)**: [examples/event-horizon-mirror/main.js](./examples/event-horizon-mirror/main.js)
+  * **Stylized Anime Track (Skyward Monument — Ghibli/Shinkai × Monument Valley)**: [examples/skyward-monument/main.js](./examples/skyward-monument/main.js)
 
 ---
 
@@ -61,9 +66,11 @@ Follow every rule in [references/shader-and-perf-guide.md](./references/shader-a
    * `EffectComposer` → `RenderPass` → `UnrealBloomPass` (half-res, high threshold `~0.85`, restrained strength `~0.30–0.40` so dark shadows stay crisp) → custom `CinematicFinishShader` (ACES Filmic tone mapping, subtle 9-tap horizontal anamorphic streak, radial chromatic aberration, vignette, deterministic film grain, and fade-in/out).
 
 ### Phase 4: Synthesize Synchronized Cinema Audio
-1. Copy and adapt [scripts/generate_audio_template.py](./scripts/generate_audio_template.py) into the project folder as `generate_audio.py`.
-2. Align musical cues (sub-bass drone, chord swells, rhythmic pulse, impact booms, Act III reveal drop/BRAAAM, and finale fade-out) to the exact Act I–IV timestamps.
-3. Run `python generate_audio.py` to output 48kHz stereo `soundtrack.wav`.
+1. Pick the matching procedural audio template and adapt it to your 4-Act timestamps:
+   * Epic sci-fi / noir / thriller → [scripts/generate_audio_template.py](./scripts/generate_audio_template.py)
+   * Stylized anime / whimsical / diorama → [scripts/generate_audio_anime_template.py](./scripts/generate_audio_anime_template.py)
+2. Align musical cues (chords, rhythmic pulse, mechanical booms or crystalline chimes, Act III reveal swell, and finale fade-out) to the exact Act I–IV timestamps.
+3. Run `python generate_audio.py` to output 48kHz stereo `.wav`.
 
 ### Phase 5: Mandatory Contact-Sheet Visual Self-Review Loop
 **Never jump straight into rendering 400+ frames without visual verification.**
